@@ -68,7 +68,7 @@ export const A1: Topic[] = [
     widgets: [{ key: 'DataDefViz', title: 'Data definition visualiser' }],
     sections: [
       { heading: 'Intrinsic types', table: { head: ['Type', 'Bytes', 'Use'], rows: [['BYTE / SBYTE', '1', '8-bit unsigned / signed'], ['WORD / SWORD', '2', '16-bit'], ['DWORD / SDWORD', '4', '32-bit'], ['QWORD', '8', '64-bit'], ['TBYTE', '10', '80-bit integer'], ['REAL4 / REAL8 / REAL10', '4 / 8 / 10', 'floating point']] } },
-      { heading: 'Examples from the slides', code: { title: 'DataDefs.asm', code: S.dataDefs }, body: ['`var3 BYTE 4 DUP("STACK")` reserves 20 bytes: "STACKSTACKSTACKSTACK".', '`var4 BYTE 10, 3 DUP(0), 20` → 10, 0, 0, 0, 20.', 'A string is a BYTE array; end it with 0 (null-terminated) for WriteString.'] },
+      { heading: 'Examples from the slides', code: { title: 'DataDefs.asm', code: S.dataDefs }, body: ['`var3 BYTE 4 DUP("STACK")` reserves 20 bytes: "STACKSTACKSTACKSTACK".', '`var4 BYTE 10, 3 DUP(0), 20` → 10, 0, 0, 0, 20.', 'A string is a BYTE array; end it with 0 (null-terminated) for WriteString.', 'A string can continue over several lines: each line is another BYTE initializer, e.g. `menu BYTE "1. Add",0Dh,0Ah` then `BYTE "2. Quit",0` on the next line (0Dh, 0Ah = carriage return, line feed).'] },
     ],
     keyPoints: ['name TYPE initializer[, initializer…]', '? means uninitialized.', 'DUP repeats: count DUP(value).', 'Multi-byte values are stored little endian (lowest byte first).', 'Strings are byte arrays, usually ending with 0.'],
     formula: ['bytes = count × TYPE size'],

@@ -5,10 +5,11 @@ import '@fontsource/unbounded/700.css'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import './styles.css'
+import { MotionConfig } from 'framer-motion'
 import { App } from './App'
 
 try {
   if (localStorage.getItem('itm-theme') === 'light') document.documentElement.classList.remove('dark')
 } catch { /* ignore */ }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><MotionConfig reducedMotion="user"><App /></MotionConfig></StrictMode>)

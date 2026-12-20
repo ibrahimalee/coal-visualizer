@@ -63,7 +63,7 @@ export const A6: Topic[] = [
     slug: 'a6/recursion', unit: 'A6', title: 'Recursion', loc: 'stack',
     oneLiner: 'A recursive procedure calls itself; each call gets its own stack frame, and a base case stops the chain so the calls can return one by one.',
     widgets: [{ key: 'Recursion', title: 'Recursion visualiser' }],
-    sections: [{ heading: 'Programs', code: { title: 'Factorial.asm', code: S.factorial } }, { heading: 'CalcSum', code: { title: 'CalcSum.asm', code: S.calcSum } }],
+    sections: [{ heading: 'Programs', code: { title: 'Factorial.asm', code: S.factorial } }, { heading: 'CalcSum', code: { title: 'CalcSum.asm', code: S.calcSum }, body: ['A recursive procedure is a cycle in the call graph: CalcSum calls CalcSum. For 12! the slide shows 13 stacked frames (n = 12 down to 0), each 12 bytes; then the returns multiply 1 × 1 × 2 × … × 12 = 479,001,600.'] }],
     keyPoints: ['Every recursive procedure needs a base case.', 'Each call pushes its own parameter, return address and saved EBP.', 'Factorial uses 12 bytes of stack per call.', 'Too deep a recursion overflows the stack.'],
     formula: ['n! = n × (n − 1)!, 0! = 1', 'stack ≈ 12 bytes × (n + 1)'],
     worked: { title: 'Factorial(3)', question: 'Trace the calls and returns of Factorial(3).', approach: ['Calls go down until n = 0, then results multiply on the way back.'], steps: ['Factorial(3) → Factorial(2) → Factorial(1) → Factorial(0)', 'n = 0: return EAX = 1', 'back in n = 1: EAX = 1 × 1 = 1', 'n = 2: EAX = 1 × 2 = 2', 'n = 3: EAX = 2 × 3 = 6'], practice: { q: 'How many bytes of stack does Factorial(12) use at its deepest point?', a: '13 frames (12 down to 0) × 12 bytes = 156 bytes.' } },

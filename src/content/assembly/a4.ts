@@ -1,5 +1,31 @@
 import type { Topic } from '../types'
-import { S } from '../samples'
+import { S, program } from '../samples'
+
+const QUIZ3 = program(`aVal SDWORD 4
+bVal SDWORD 4
+cVal SDWORD 0
+dVal SDWORD 99
+xVal SDWORD 1
+yVal SDWORD 2
+sVal SDWORD 8
+tVal SDWORD 3`, `    mov  eax, aVal
+    cmp  eax, bVal
+    jne  TryOr            ; a != b: the AND part is false
+    mov  eax, xVal
+    cmp  eax, yVal
+    jg   ThenPart         ; (a == b) AND (X > Y) is true
+TryOr:
+    mov  eax, sVal
+    cmp  eax, tVal
+    jle  ThenPart         ; S <= T is true
+    inc  bVal             ; ELSE: b = b + 1
+    jmp  EndIf
+ThenPart:
+    mov  eax, dVal        ; c = d
+    mov  cVal, eax
+EndIf:
+    mov  eax, bVal
+    call WriteInt         ; here a == b but X < Y and S > T, so b becomes 5`, '', 'L10 Quiz 3 (signed variables)')
 
 export const A4: Topic[] = [
   {
@@ -27,6 +53,8 @@ export const A4: Topic[] = [
     oneLiner: 'An if statement becomes a CMP followed by a jump on the opposite condition that skips over the body.',
     widgets: [{ key: 'HLLCards', title: 'HLL → ASM cards' }],
     sections: [
+      { heading: 'L10 Examples 1–4', table: { head: ['Example', 'HLL', 'Assembly idea'], rows: [['1', 'IF (OP1 <= OP2) s1; s2 ELSE s3', '`cmp op1, op2` / `jg Else` / s1 / s2 / `jmp EndIf` / Else: s3 / EndIf:'], ['2', 'IF (OP1 == OP2) s1; s2', '`cmp op1, op2` / `jne EndIf` / s1 / s2 / EndIf: (condition reversed)'], ['3', 'IF (AL > OP1) OR (AL >= OP2)', '`cmp al, op1` / `jg Then` / `cmp al, op2` / `jl EndIf` / Then: statement / EndIf:'], ['4', 'IF (AL > OP1) AND (AL >= OP2)', '`cmp al, op1` / `jle EndIf` / `cmp al, op2` / `jl EndIf` / statement / EndIf:']] } },
+      { heading: 'Quiz 3: IF ((a == b) AND (X > Y)) OR (S <= T) c = d ELSE b = b + 1', code: { title: 'Quiz3.asm', code: QUIZ3 }, body: ['If the AND part fails at either test, the code still has to try the OR part. Only when both parts fail does it reach the ELSE.'] },
       { heading: 'if-else (your turn)', code: { title: 'IfElse.asm', code: S.ifElse } },
       { heading: 'Compound condition', code: { title: 'Compound.asm', code: S.compound }, body: ['**AND:** if the first condition is false, skip the body (short-circuit). **OR:** if the first condition is true, jump straight into the body.'] },
     ],

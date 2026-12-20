@@ -27,3 +27,22 @@ describe('every sample program assembles and exits normally', () => {
     expect(r('localDir').getReg('eax')).toBe(30)
   })
 })
+
+import { TOPICS } from './index'
+describe('every code block on a topic page runs in the debugger', () => {
+  const blocks = TOPICS.flatMap((t) => [
+    ...(t.sections ?? []).filter((s) => s.code && !s.code.title.endsWith('.java')).map((s) => ({ where: `${t.slug} · ${s.code!.title}`, code: s.code!.code, input: s.code!.input })),
+    ...t.widgets.filter((w) => w.key === 'Debugger').map((w) => ({ where: `${t.slug} · widget`, code: (w.props as { code: string }).code, input: undefined })),
+  ])
+  it('found blocks', () => expect(blocks.length).toBeGreaterThan(30))
+  for (const b of blocks) it(b.where, () => {
+    const c = new CPU(b.code, b.input ?? ['42', 'x'])
+    c.run(20000)
+    expect(c.haltReason).toMatch(/exited normally/)
+  })
+  it('Quiz 3 takes the ELSE branch', () => {
+    const t = TOPICS.find((x) => x.slug === 'a4/decisions')!
+    const q = t.sections!.find((s) => s.code?.title === 'Quiz3.asm')!.code!.code
+    const c = new CPU(q); c.run(); expect(c.out).toBe('+5')
+  })
+})

@@ -145,3 +145,6 @@ details > summary::-webkit-details-marker { display: none; }
   .glass { background: #fff !important; color: #000 !important; box-shadow: none !important; border: 1px solid #bbb !important; }
   .break-inside-avoid { break-inside: avoid; }
 }
+
+/* Grid items default to min-width:auto, which lets wide tables/code push the page sideways on phones. */
+.grid > * { min-width: 0; }

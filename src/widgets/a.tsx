@@ -177,7 +177,7 @@ export function HLLCards() {
         </div>
         <div className="relative">
           <div className="text-xs uppercase tracking-widest muted font-bold mb-1">Assembly</div>
-          <div className="relative rounded-xl p-2 pl-12" style={{ background: 'var(--panel-solid)' }}>
+          <div className="relative rounded-xl p-2 pl-12 overflow-x-auto scrollbar-thin" style={{ background: 'var(--panel-solid)' }}>
             <svg className="absolute left-0 top-2 w-12" style={{ height: card.asm.length * H }} aria-hidden>
               {card.jumps.map(([from, to], k) => {
                 const y1 = from * H + H / 2, y2 = to * H + H / 2, x = 40 - (k % 3) * 11

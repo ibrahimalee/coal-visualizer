@@ -6,7 +6,7 @@ export const A3: Topic[] = [
     slug: 'a3/boolean', unit: 'A3', title: 'AND, OR, XOR, NOT', loc: 'alu',
     oneLiner: 'Boolean instructions work bit by bit: AND clears bits, OR sets bits, XOR inverts bits, and NOT flips every bit.',
     widgets: [{ key: 'Bitwise', title: 'Bitwise playground' }],
-    sections: [{ heading: 'In the debugger', code: { title: 'Boolean.asm', code: S.boolean } }, { heading: 'Applications', code: { title: 'BoolApps.asm', code: S.boolApps } }],
+    sections: [{ heading: 'In the debugger', code: { title: 'Boolean.asm', code: S.boolean } }, { heading: 'Applications', code: { title: 'BoolApps.asm', code: S.boolApps }, body: ['• **Nonzero test:** `or al, al` then `jnz IsNotZero`: ORing a value with itself leaves it unchanged but sets ZF.', '• **Negative test:** `or al, al` (or `test al, 80h`) then `js IsNegative`: SF copies bit 7.', '• **Even test:** `and al, 1` (or `test al, 1`) then `jz IsEven`.'] }],
     keyPoints: ['AND with 0 clears, with 1 keeps.', 'OR with 1 sets, with 0 keeps.', 'XOR with 1 inverts, with 0 keeps.', 'AND/OR/XOR clear CF and OF and set ZF, SF, PF from the result; NOT changes no flags.', 'Uses: case conversion (bit 5), digit → ASCII (OR 30h), even test (TEST/AND 1).'],
     formula: ['x AND 0 = 0 · x OR 1 = 1 · x XOR 1 = NOT x', 'x XOR x = 0'],
     worked: { title: 'Mask choice', question: 'AL = 00111011. Clear the upper 4 bits, set the lower 4, invert the lower 4.', approach: ['Pick AND, OR, XOR with mask 00001111.'], steps: ['AND al, 00001111b → 00001011', 'OR al, 00001111b → 00111111', 'XOR al, 00001111b → 00110100'], practice: { q: 'How do you turn \'b\' into \'B\'?', a: 'AND al, 11011111b clears bit 5: 62h → 42h.' } },

@@ -43,7 +43,7 @@ export function SectionView({ s }: { s: Section }) {
           <tbody>{s.table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Rich text={c} /></td>)}</tr>)}</tbody>
         </table></div>
       )}
-      {s.code && <CodeBlock code={s.code.code} title={s.code.title} input={s.code.input} />}
+      {s.code && <CodeBlock code={s.code.code} title={s.code.title} input={s.code.input} lang={s.code.title.endsWith('.java') ? 'java' : 'masm'} runnable={!s.code.title.endsWith('.java')} />}
       {s.widget && <Widget k={s.widget} props={s.widgetProps} />}
     </section>
   )

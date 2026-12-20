@@ -193,7 +193,7 @@ export function AddrModes() {
           <text x="10" y="160" fontSize="11" fill="var(--muted)">registers</text><text x="190" y="215" fontSize="11" fill="var(--muted)">memory</text>
         </svg>
       </div>
-      <table className="t text-xs mt-4"><thead><tr><th>Mode</th><th>Algorithm</th><th>refs</th><th>Advantage</th><th>Disadvantage</th></tr></thead><tbody>{modes.map((x, i) => <tr key={x.k} style={{ background: i === m ? 'color-mix(in oklab,var(--u) 12%,transparent)' : undefined }}><td>{x.k}</td><td className="mono">{x.ea}</td><td>{x.refs}</td><td>{x.pro}</td><td>{x.con}</td></tr>)}</tbody></table>
+      <div className="overflow-x-auto scrollbar-thin mt-4"><table className="t text-xs"><thead><tr><th>Mode</th><th>Algorithm</th><th>refs</th><th>Advantage</th><th>Disadvantage</th></tr></thead><tbody>{modes.map((x, i) => <tr key={x.k} style={{ background: i === m ? 'color-mix(in oklab,var(--u) 12%,transparent)' : undefined }}><td>{x.k}</td><td className="mono">{x.ea}</td><td>{x.refs}</td><td>{x.pro}</td><td>{x.con}</td></tr>)}</tbody></table></div>
     </Panel>
   )
 }
