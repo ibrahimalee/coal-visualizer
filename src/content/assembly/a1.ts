@@ -1,3 +1,108 @@
 import type { Topic } from '../types'
+import { S } from '../samples'
 
-export const A1: Topic[] = []
+export const A1: Topic[] = [
+  {
+    slug: 'a1/statements', unit: 'A1', title: 'Assembly statements', loc: 'cu',
+    oneLiner: 'An assembly statement is an instruction, a directive or a macro, written as [label:] mnemonic [operands] [;comment].',
+    widgets: [{ key: 'RegisterAnatomy', title: 'Register anatomy: EAX, AX, AH, AL' }],
+    sections: [
+      { heading: 'Anatomy of a statement', table: { head: ['Part', 'Example', 'Notes'], rows: [['label', 'L1:', 'marks an address; code labels end with a colon'], ['mnemonic', 'mov, add, jmp', 'the operation'], ['operands', 'eax, 5', '0 to 3: register, memory, constant (immediate)'], ['comment', '; text', 'ignored; COMMENT ! … ! makes a block comment']] } },
+      { heading: 'Operand counts', table: { head: ['Operands', 'Example'], rows: [['0', 'stc  ; set Carry flag'], ['1', 'inc eax'], ['2', 'add ebx, ecx'], ['3', 'imul eax, ebx, 5']] }, body: ['**Instructions** become machine code; **directives** (like .data, BYTE, PROC) tell the assembler what to do and generate no instruction; **macros** expand to several statements.', '**Identifiers:** 1–247 characters, not case sensitive, first character a letter, _, @, ? or $, and not a reserved word.'] },
+    ],
+    keyPoints: ['Statement = [label:] mnemonic [operands] [;comment].', 'Instructions run on the CPU; directives guide the assembler.', 'Operands may be registers, memory or immediate constants.', 'Identifiers cannot start with a digit and are not case sensitive.'],
+    formula: ['[label:] mnemonic [operand1][, operand2][, operand3] [;comment]'],
+    worked: { title: 'Classify statements', question: 'Classify: .data · mov eax, 5 · count BYTE 0 · L1: loop L1', approach: ['Does it become machine code? → instruction.', 'Does it only tell the assembler something? → directive.'], steps: ['.data → directive (start of the data segment)', 'mov eax, 5 → instruction with 2 operands', 'count BYTE 0 → data definition directive with label count', 'L1: loop L1 → label + instruction with 1 operand'], practice: { q: 'Is 2ndValue a valid identifier?', a: 'No, identifiers cannot start with a digit.' } },
+    mistakes: ['Thinking directives produce instructions.', 'Putting a colon after a data label (data labels have no colon).', 'Starting an identifier with a digit.'],
+    quiz: [
+      { q: 'Which is a directive?', options: ['mov', '.code', 'add', 'jmp'], answer: 1, explain: '.code marks the start of the code segment.' },
+      { q: 'How many operands does stc have?', answer: '0', explain: 'It just sets the carry flag.' },
+      { q: 'Which is a valid identifier?', options: ['2x', '_count', 'mov', 'my var'], answer: 1, explain: 'It starts with an underscore and is not reserved.' },
+      { q: 'Are MASM identifiers case sensitive by default?', options: ['Yes', 'No'], answer: 1, explain: 'They are not case sensitive.' },
+    ],
+    tags: ['statement', 'directive', 'identifier', 'label'],
+  },
+  {
+    slug: 'a1/template', unit: 'A1', title: 'Program template, constants & AddSub', loc: 'cpu',
+    oneLiner: 'Every program in this course uses the same flat-model template: INCLUDE Irvine32.inc, a .data section, a .code section with main PROC, and exit.',
+    widgets: [{ key: 'Debugger', props: { code: S.addSub, title: 'AddSub.asm', compact: true }, title: 'Run AddSub in the debugger' }],
+    sections: [
+      { heading: 'AddSub2 with variables', code: { title: 'AddSub2.asm', code: S.addSub2 } },
+      { heading: 'Constants', table: { head: ['Kind', 'Examples'], rows: [['integer + radix', '26 (decimal), 1Ah, 0A3h, 1101b, 42o, 42q, 26d'], ['constant expression', '4 + 4 * 2, -(3 + 4) * (6 - 1)'], ['character', "'A', \"d\""], ['string', "'ABC', \"Good night\", \"Say 'hi'\""]] }, body: ['A hex constant that starts with a letter needs a leading 0: **0FF3Ah**, not FF3Ah (that would look like an identifier).', '`exit` is an Irvine32 macro that calls the Windows ExitProcess function (declared with PROTO).'] },
+    ],
+    keyPoints: ['INCLUDE Irvine32.inc brings in the library and sets the flat model.', '.data holds variables, .code holds instructions.', 'main PROC … main ENDP, then END main names the entry point.', 'Hex literals that start with a letter need a leading 0.'],
+    formula: ['h = hex · b = binary · d = decimal · o/q = octal'],
+    worked: { title: 'Trace AddSub', question: 'What does EAX hold after each instruction of AddSub?', approach: ['Step through in the debugger.'], steps: ['mov eax, 10000h → EAX = 00010000', 'add eax, 40000h → EAX = 00050000', 'sub eax, 20000h → EAX = 00030000', 'call DumpRegs → prints all registers'], practice: { q: 'Why does FF3Ah cause an error but 0FF3Ah does not?', a: 'FF3Ah starts with a letter, so MASM reads it as an identifier.' } },
+    mistakes: ['Writing FFh instead of 0FFh.', 'Forgetting END main.', 'Using exit outside main expecting it to return (it ends the program).'],
+    quiz: [
+      { q: 'Which literal is valid hex?', options: ['FFh', '0FFh', 'xFF', 'FF'], answer: 1, explain: 'A leading 0 makes it a number.' },
+      { q: 'What is 1101b in decimal?', answer: '13', explain: '8 + 4 + 1.' },
+      { q: 'Final EAX in AddSub (hex)?', answer: ['30000', '00030000', '30000h'], explain: '10000h + 40000h − 20000h.' },
+      { q: 'What does END main do?', options: ['Ends the procedure', 'Marks the end of the source and names the entry point', 'Exits the program', 'Nothing'], answer: 1, explain: 'It tells the linker where execution starts.' },
+    ],
+    tags: ['template', 'AddSub', 'radix', 'constant'],
+  },
+  {
+    slug: 'a1/lifecycle', unit: 'A1', title: 'Assemble, link, load, run', loc: 'memory',
+    oneLiner: 'Source (.asm) is assembled into object code (.obj), linked with libraries into an executable (.exe), loaded into memory and run.',
+    widgets: [],
+    sections: [
+      { heading: 'The tool chain', table: { head: ['Step', 'Tool', 'Input → output'], rows: [['edit', 'text editor / Visual Studio', 'program.asm'], ['assemble', 'MASM (ml.exe)', '.asm → .obj (+ .lst listing)'], ['link', 'linker (link.exe) + Irvine32.lib, kernel32.lib', '.obj → .exe (+ .map)'], ['load', 'OS loader', '.exe → memory'], ['execute', 'CPU', 'output']] }, body: ['The **listing file (.lst)** shows each source line with its offset and machine code bytes. The **map file** lists the segments and their addresses.'] },
+      { heading: 'Symbol table example', table: { head: ['Name', 'Offset'], rows: [['value', '0'], ['sum', '2'], ['marks', '6'], ['msg', '26'], ['char1', '40']] }, body: ['The assembler builds this in pass 1 by adding up the size of each variable; pass 2 replaces names with these offsets.'] },
+    ],
+    keyPoints: ['Assembler: .asm → .obj. Linker: .obj + libraries → .exe.', 'The listing file shows machine code next to each line.', 'The loader copies the program into memory and jumps to the entry point.', 'MASM is a two-pass assembler: pass 1 builds the symbol table.'],
+    formula: ['.asm → (assembler) → .obj → (linker) → .exe → (loader) → run'],
+    worked: { title: 'Build the symbol table', question: 'value WORD ?, sum DWORD ?, marks WORD 10 DUP(?), msg BYTE 14 DUP(?), char1 BYTE ?. Offsets?', approach: ['Start at 0 and add each variable\'s size.'], steps: ['value: 0 (2 bytes)', 'sum: 2 (4 bytes)', 'marks: 6 (20 bytes)', 'msg: 26 (14 bytes)', 'char1: 40'], practice: { q: 'Which tool combines your code with Irvine32.lib?', a: 'The linker.' } },
+    mistakes: ['Saying the assembler produces the .exe.', 'Confusing the listing file with the map file.'],
+    quiz: [
+      { q: 'What does the assembler output?', options: ['.exe', '.obj', '.lib', '.inc'], answer: 1, explain: 'Object file.' },
+      { q: 'Which tool resolves calls to WriteString?', options: ['Assembler', 'Linker', 'Loader', 'Editor'], answer: 1, explain: 'The linker joins your .obj with Irvine32.lib.' },
+      { q: 'Which file shows machine code next to source lines?', answer: ['.lst', 'lst', 'listing', 'listing file'], explain: 'The listing file.' },
+      { q: 'What puts the program into memory?', options: ['Linker', 'Loader', 'Assembler', 'Debugger'], answer: 1, explain: 'The OS loader.' },
+    ],
+    tags: ['assembler', 'linker', 'listing file', 'symbol table'],
+  },
+  {
+    slug: 'a1/data', unit: 'A1', title: 'Defining data', loc: 'memory',
+    oneLiner: 'Data definitions reserve memory for variables with a type (BYTE, WORD, DWORD…), an optional name and initial values, laid out in order in little-endian form.',
+    widgets: [{ key: 'DataDefViz', title: 'Data definition visualiser' }],
+    sections: [
+      { heading: 'Intrinsic types', table: { head: ['Type', 'Bytes', 'Use'], rows: [['BYTE / SBYTE', '1', '8-bit unsigned / signed'], ['WORD / SWORD', '2', '16-bit'], ['DWORD / SDWORD', '4', '32-bit'], ['QWORD', '8', '64-bit'], ['TBYTE', '10', '80-bit integer'], ['REAL4 / REAL8 / REAL10', '4 / 8 / 10', 'floating point']] } },
+      { heading: 'Examples from the slides', code: { title: 'DataDefs.asm', code: S.dataDefs }, body: ['`var3 BYTE 4 DUP("STACK")` reserves 20 bytes: "STACKSTACKSTACKSTACK".', '`var4 BYTE 10, 3 DUP(0), 20` → 10, 0, 0, 0, 20.', 'A string is a BYTE array; end it with 0 (null-terminated) for WriteString.'] },
+    ],
+    keyPoints: ['name TYPE initializer[, initializer…]', '? means uninitialized.', 'DUP repeats: count DUP(value).', 'Multi-byte values are stored little endian (lowest byte first).', 'Strings are byte arrays, usually ending with 0.'],
+    formula: ['bytes = count × TYPE size'],
+    worked: { title: 'Count bytes', question: 'How many bytes do list1 BYTE 10,20,30,40 and word1 WORD 65535 use, and how is 65535 stored?', approach: ['Multiply the element count by the type size.', 'Write the bytes lowest first.'], steps: ['list1: 4 × 1 = 4 bytes', 'word1: 1 × 2 = 2 bytes', '65535 = FFFFh → bytes FF FF'], practice: { q: 'How is dword1 DWORD 12345678h stored in memory?', a: '78 56 34 12 (little endian).' } },
+    mistakes: ['Writing BYTE 256 (too big for a byte).', 'Forgetting the 0 at the end of a string.', 'Reading multi-byte memory in the wrong byte order.'],
+    quiz: [
+      { q: 'Bytes used by arr WORD 5 DUP(?)?', answer: '10', explain: '5 × 2.' },
+      { q: 'What does ? mean in a data definition?', options: ['zero', 'uninitialized', 'error', 'any type'], answer: 1, explain: 'No initial value.' },
+      { q: 'First byte in memory of DWORD 0A0B0C0Dh?', answer: ['0D', '0Dh', 'D'], explain: 'Little endian: lowest byte first.' },
+      { q: 'Bytes in str1 BYTE "Enter your name",0?', answer: '16', explain: '15 characters + 1 null.' },
+      { q: 'Which type is 8 bytes?', options: ['DWORD', 'QWORD', 'TBYTE', 'WORD'], answer: 1, explain: 'Quadword.' },
+    ],
+    tags: ['BYTE', 'WORD', 'DWORD', 'DUP', 'string'],
+  },
+  {
+    slug: 'a1/operators', unit: 'A1', title: 'Symbolic constants & data operators', loc: 'memory',
+    oneLiner: 'Constants (=, EQU, TEXTEQU) name values at assembly time, and operators like OFFSET, TYPE, LENGTHOF, SIZEOF and PTR give facts about variables.',
+    widgets: [{ key: 'Debugger', props: { code: S.operators, title: 'Operators.asm', compact: true, show: ['regs', 'mem'] }, title: 'OFFSET, TYPE, LENGTHOF, SIZEOF' }],
+    sections: [
+      { heading: 'Constants', table: { head: ['Directive', 'Example', 'Can redefine?'], rows: [['=', 'COUNT = 500', 'yes'], ['EQU', 'PI EQU <3.1416>', 'no'], ['TEXTEQU', 'continueMsg TEXTEQU <"Continue?">', 'yes'], ['$ − list', 'ListSize = ($ − list)', 'current location minus start = size in bytes']] } },
+      { heading: 'Operators', table: { head: ['Operator', 'Returns'], rows: [['OFFSET var', 'distance in bytes from the segment start'], ['TYPE var', 'size of one element'], ['LENGTHOF var', 'number of elements on the declaration'], ['SIZEOF var', 'LENGTHOF × TYPE'], ['PTR', 'overrides the size: BYTE PTR dval'], ['ALIGN n', 'pads to the next multiple of n']] } },
+      { heading: 'PTR and little endian', code: { title: 'Endian.asm', code: S.endian } },
+    ],
+    keyPoints: ['= constants can be redefined; EQU constants cannot.', '$ is the current location counter.', 'SIZEOF = LENGTHOF × TYPE.', 'PTR reads part of (or more than) a variable with another size.', 'ALIGN inserts padding bytes so the next variable starts on a boundary.'],
+    formula: ['SIZEOF = LENGTHOF × TYPE', 'size = $ − start'],
+    worked: { title: 'OFFSET values', question: 'bVal BYTE ?, wVal WORD ?, dVal DWORD ?, dVal2 DWORD ? starting at 00404000h. Give each OFFSET.', approach: ['Add the size of each previous variable.'], steps: ['bVal = 00404000h', 'wVal = 00404001h (after 1 byte)', 'dVal = 00404003h (after 2 more)', 'dVal2 = 00404007h (after 4 more)'], practice: { q: 'array1 WORD 30 DUP(?), 0, 0. LENGTHOF and SIZEOF?', a: 'LENGTHOF = 32, SIZEOF = 64.' } },
+    mistakes: ['Thinking LENGTHOF counts bytes.', 'Redefining an EQU constant.', 'Expecting mov al, dval to work without BYTE PTR.'],
+    quiz: [
+      { q: 'TYPE of a DWORD variable?', answer: '4', explain: '4 bytes per element.' },
+      { q: 'digitStr BYTE "12345678",0. LENGTHOF?', answer: '9', explain: '8 digits + null.' },
+      { q: 'dval DWORD 12345678h. mov al, BYTE PTR dval → AL = ?', answer: ['78', '78h'], explain: 'The lowest-addressed byte is 78h.' },
+      { q: 'Which constant directive cannot be redefined?', options: ['=', 'EQU', 'TEXTEQU', 'all can'], answer: 1, explain: 'EQU is permanent.' },
+      { q: 'list BYTE 10,20,30,40; ListSize = ($ − list). ListSize = ?', answer: '4', explain: '4 bytes.' },
+    ],
+    tags: ['OFFSET', 'TYPE', 'LENGTHOF', 'SIZEOF', 'PTR', 'EQU', 'ALIGN'],
+  },
+]
