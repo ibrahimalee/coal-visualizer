@@ -93,7 +93,7 @@ export function Layout() {
   return (
     <div className={`min-h-screen ${isLab ? 'lab-bg' : 'circuit-bg'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">Skip to content</a>
-      <header className="sticky top-0 z-40 border-b line" style={{ background: 'color-mix(in oklab, var(--bg) 78%, transparent)', backdropFilter: 'blur(14px)' }}>
+      <header className="sticky top-0 z-40 border-b line" style={{ background: 'color-mix(in oklab, var(--bg) 94%, transparent)' }}>
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-2 font-bold" aria-label="Inside the Machine home">
             <img src="/chip.svg" alt="" className="w-7 h-7" />

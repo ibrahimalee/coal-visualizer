@@ -28,7 +28,7 @@ export default function Debugger({ code: initial, title, input: initialInput = [
   const [inputText, setInputText] = useState(initialInput.join('\n'))
   const [, setTick] = useState(0)
   const [running, setRunning] = useState(false)
-  const [speed, setSpeed] = useState(4)
+  const [speed, setSpeed] = useState(2)
   const ref = useRef(make(initial, initialInput))
   const rerender = () => setTick((t) => t + 1)
   const root = useRef<HTMLDivElement>(null)
@@ -49,7 +49,7 @@ export default function Debugger({ code: initial, title, input: initialInput = [
     if (!running) return
     const c = ref.current.cpu
     if (!c || c.done) { setRunning(false); return }
-    const t = setTimeout(() => { step(); if (c.breakHit || c.done) setRunning(false) }, 900 / speed)
+    const t = setTimeout(() => { step(); if (c.breakHit || c.done) setRunning(false) }, 1300 / speed)
     return () => clearTimeout(t)
   })
   useEffect(() => {

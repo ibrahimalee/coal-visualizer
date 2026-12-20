@@ -38,7 +38,9 @@ export function useStepper(count: number, opts: { keys?: boolean; baseMs?: numbe
   useEffect(() => {
     if (!playing) return
     if (step >= last) { setPlaying(false); return }
-    const t = setTimeout(() => setStep((s) => Math.min(last, s + 1)), baseMs / speed)
+    // Paced slower than the raw value so each change can finish animating and be read.
+    const ms = baseMs < 400 ? baseMs * 1.5 : Math.max(1200, baseMs * 1.5)
+    const t = setTimeout(() => setStep((s) => Math.min(last, s + 1)), ms / speed)
     return () => clearTimeout(t)
   }, [playing, step, last, speed, baseMs])
 

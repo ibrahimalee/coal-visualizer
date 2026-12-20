@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import type { Loc } from '../content/types'
 import { TOPICS } from '../content'
 import { unitVar } from '../content/units'
-import { useReducedMotion } from '../lib/hooks'
 
 type Level = 'pc' | 'board' | 'cpu' | 'memory'
 interface Hot { id: Loc | Level; label: string; x: number; y: number; w: number; h: number; zoomTo?: Level; color: string }
@@ -122,7 +121,6 @@ export function MachineZoom() {
   const [level, setLevel] = useState<Level>('pc')
   const [focus, setFocus] = useState<Hot | null>(null)
   const [hover, setHover] = useState<Hot | null>(null)
-  const reduced = useReducedMotion()
   const crumbs = useMemo(() => {
     const out: Level[] = []
     let l: Level | null = level
@@ -131,7 +129,7 @@ export function MachineZoom() {
   }, [level])
   const topicsHere = (loc: string) => TOPICS.filter((t) => t.loc === loc)
   const zoomInto = (h: Hot) => {
-    if (h.zoomTo) { setFocus(h); setHover(null); setTimeout(() => { setLevel(h.zoomTo!); setFocus(null) }, reduced ? 0 : 520) }
+    if (h.zoomTo) { setFocus(h); setHover(null); setTimeout(() => { setLevel(h.zoomTo!); setFocus(null) }, 650) }
     else setHover(h)
   }
   const origin = focus ? `${((focus.x + focus.w / 2) / 1000) * 100}% ${((focus.y + focus.h / 2) / 600) * 100}%` : '50% 50%'
@@ -151,10 +149,10 @@ export function MachineZoom() {
       <div className="relative" style={{ aspectRatio: '1000 / 600' }}>
         <AnimatePresence mode="wait">
           <motion.svg key={level} viewBox="0 0 1000 600" className="absolute inset-0 w-full h-full" role="img" aria-label={`${LEVEL_NAMES[level]} view`}
-            initial={reduced ? false : { scale: 0.6, opacity: 0, filter: 'blur(8px)' }}
-            animate={{ scale: focus ? 3.2 : 1, opacity: focus ? 0 : 1, filter: focus ? 'blur(10px)' : 'blur(0px)' }}
-            exit={reduced ? undefined : { opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.5, ease: [0.6, 0, 0.3, 1] }}
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: focus ? 3.2 : 1, opacity: focus ? 0 : 1, }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: origin }}>
             <defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--u-A5)" /></marker></defs>
             <Scene level={level} />

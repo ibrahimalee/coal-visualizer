@@ -5,13 +5,15 @@
   --font-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --default-transition-duration: 350ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------- Theme tokens ---------- */
 :root {
   --bg: #f3f5fb;
   --bg2: #e8ecf6;
-  --panel: rgba(255, 255, 255, 0.78);
+  --panel: rgba(255, 255, 255, 0.94);
   --panel-solid: #ffffff;
   --line: rgba(20, 30, 60, 0.12);
   --text: #121726;
@@ -24,17 +26,17 @@
   --u-A4: #d42a7b; --u-A5: #d8323f; --u-A6: #a8682e; --u-LAB: #0e8a7a;
 }
 .dark {
-  --bg: #05070d;
-  --bg2: #0a0f1c;
-  --panel: rgba(16, 22, 38, 0.66);
+  --bg: #0b0e15;
+  --bg2: #10141e;
+  --panel: rgba(17, 22, 34, 0.94);
   --panel-solid: #0e1424;
-  --line: rgba(140, 170, 255, 0.14);
+  --line: rgba(160, 175, 210, 0.13);
   --text: #e8edf8;
   --muted: #8f9bb8;
-  --trace: rgba(80, 140, 255, 0.07);
-  --u-T1: #ffd23f; --u-T2: #ff7a3d; --u-T3: #b5e533; --u-T4: #3ddc84; --u-T5: #22d3b6;
-  --u-T6: #38d6ff; --u-T7: #5b8cff; --u-A1: #8b7bff; --u-A2: #b86bff; --u-A3: #e25cff;
-  --u-A4: #ff5ca8; --u-A5: #ff5470; --u-A6: #d9a066; --u-LAB: #35f0c8;
+  --trace: rgba(160, 180, 230, 0.05);
+  --u-T1: #e8c45a; --u-T2: #ec8a5a; --u-T3: #a9cf55; --u-T4: #5cc98d; --u-T5: #4cc2ad;
+  --u-T6: #5cc3e6; --u-T7: #7b9cf0; --u-A1: #9a8ef0; --u-A2: #b38ae8; --u-A3: #d085e6;
+  --u-A4: #e886b2; --u-A5: #e87d8c; --u-A6: #d2a77a; --u-LAB: #5fd6bd;
 }
 
 html, body, #root { min-height: 100%; }
@@ -49,31 +51,27 @@ body {
 .circuit-bg {
   background-color: var(--bg);
   background-image:
-    radial-gradient(1200px 600px at 80% -10%, color-mix(in oklab, var(--u-T6) 14%, transparent), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, color-mix(in oklab, var(--u-A1) 12%, transparent), transparent 60%),
-    linear-gradient(var(--trace) 1px, transparent 1px),
-    linear-gradient(90deg, var(--trace) 1px, transparent 1px);
-  background-size: auto, auto, 32px 32px, 32px 32px;
+    radial-gradient(1100px 520px at 85% -15%, color-mix(in oklab, var(--u-T6) 6%, transparent), transparent 65%),
+    radial-gradient(var(--trace) 1px, transparent 1.2px);
+  background-size: auto, 28px 28px;
   background-attachment: fixed;
 }
 .lab-bg {
   background-color: var(--bg);
   background-image:
-    linear-gradient(color-mix(in oklab, var(--u-LAB) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--u-LAB) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(color-mix(in oklab, var(--u-LAB) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--u-LAB) 4%, transparent) 1px, transparent 1px);
-  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    linear-gradient(color-mix(in oklab, var(--u-LAB) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--u-LAB) 5%, transparent) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px;
+  background-attachment: fixed;
 }
 
 .glass {
   background: var(--panel);
   border: 1px solid var(--line);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border-radius: 18px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
-.glow-u { box-shadow: 0 0 0 1px color-mix(in oklab, var(--u) 40%, transparent), 0 10px 40px -10px color-mix(in oklab, var(--u) 45%, transparent); }
+.glow-u { box-shadow: 0 0 0 1px color-mix(in oklab, var(--u) 38%, transparent), 0 6px 20px -12px color-mix(in oklab, var(--u) 45%, transparent); }
 .text-u { color: var(--u); }
 .bg-u { background: var(--u); }
 .bg-u-soft { background: color-mix(in oklab, var(--u) 14%, transparent); }
@@ -87,10 +85,10 @@ body {
   display: inline-flex; align-items: center; gap: .4rem;
   padding: .45rem .85rem; border-radius: 10px; font-weight: 600; font-size: .875rem;
   border: 1px solid var(--line); background: var(--panel-solid); color: var(--text);
-  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  transition: transform .2s ease, border-color .25s ease, background .25s ease, opacity .25s ease;
   cursor: pointer; min-height: 38px;
 }
-.btn:hover { border-color: color-mix(in oklab, var(--u, #38d6ff) 60%, transparent); }
+.btn:hover:not(:disabled) { border-color: color-mix(in oklab, var(--u, #38d6ff) 60%, transparent); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn-u { background: color-mix(in oklab, var(--u) 20%, var(--panel-solid)); border-color: color-mix(in oklab, var(--u) 60%, transparent); }
@@ -109,29 +107,38 @@ body {
 
 /* code */
 .code { font-family: var(--font-mono); font-size: .84rem; line-height: 1.55; }
-.code .ln { display:flex; padding: 0 .9rem; border-left: 3px solid transparent; }
-.code .ln.active { background: color-mix(in oklab, var(--u, #38d6ff) 18%, transparent); border-left-color: var(--u, #38d6ff); }
+.code .ln { display:flex; padding: 0 .9rem; border-left: 3px solid transparent; transition: background-color .45s ease, border-color .45s ease; }
+.code .ln.active { background: color-mix(in oklab, var(--u, #38d6ff) 15%, transparent); border-left-color: var(--u, #38d6ff); }
 .code .no { width: 2.2rem; flex: none; color: var(--muted); opacity: .6; user-select: none; }
-.tok-kw { color: #ff79c6; } .tok-reg { color: #8be9fd; } .tok-num { color: #ffb86c; }
-.tok-str { color: #a6e22e; } .tok-com { color: #6f7b99; font-style: italic; } .tok-dir { color: #bd93f9; } .tok-lbl { color: #f1fa8c; }
+.tok-kw { color: #e092c2; } .tok-reg { color: #8cc8e0; } .tok-num { color: #e6b07e; }
+.tok-str { color: #a9cf7a; } .tok-com { color: #6f7a92; font-style: italic; } .tok-dir { color: #b4a0e8; } .tok-lbl { color: #e3d98e; }
 :root:not(.dark) .tok-kw { color: #c0267d; } :root:not(.dark) .tok-reg { color: #0a7ea4; } :root:not(.dark) .tok-num { color: #b35a00; }
 :root:not(.dark) .tok-str { color: #3d7d00; } :root:not(.dark) .tok-dir { color: #6a3fd0; } :root:not(.dark) .tok-lbl { color: #8a6d00; }
 
-.bit { width: 2.1rem; height: 2.4rem; border-radius: 8px; display:grid; place-items:center; font-family: var(--font-mono); font-weight: 700; border: 1px solid var(--line); background: var(--panel-solid); cursor:pointer; user-select:none; transition: all .15s ease; }
-.bit.on { background: color-mix(in oklab, var(--u) 30%, var(--panel-solid)); border-color: var(--u); box-shadow: 0 0 14px -2px color-mix(in oklab, var(--u) 70%, transparent); }
+.bit { width: 2.1rem; height: 2.4rem; border-radius: 8px; display:grid; place-items:center; font-family: var(--font-mono); font-weight: 700; border: 1px solid var(--line); background: var(--panel-solid); cursor:pointer; user-select:none; transition: background-color .4s ease, border-color .4s ease, color .4s ease, transform .2s ease; }
+.bit.on { background: color-mix(in oklab, var(--u) 30%, var(--panel-solid)); border-color: var(--u); }
 
 table.t { width:100%; border-collapse: collapse; font-size: .86rem; }
 table.t th, table.t td { border-bottom: 1px solid var(--line); padding: .4rem .55rem; text-align: left; }
 table.t th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
 
-.flash { animation: flash .7s ease; }
-@keyframes flash { 0% { background: color-mix(in oklab, var(--u, #38d6ff) 55%, transparent); } 100% { background: transparent; } }
-.packet { filter: drop-shadow(0 0 6px currentColor); }
-.dash-flow { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.flash { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { background: color-mix(in oklab, var(--u, #38d6ff) 32%, transparent); } 100% { background: transparent; } }
+.packet { filter: drop-shadow(0 0 3px currentColor); }
+.dash-flow { stroke-dasharray: 6 6; animation: dash 2.2s linear infinite; }
+
+/* Inside widgets, values that change on a step fade between colours instead of snapping. */
+.glass :where(div, span, td, tr, rect, circle, path, line, text, g) {
+  transition-property: background-color, border-color, color, fill, stroke, opacity;
+  transition-duration: .4s;
+  transition-timing-function: ease;
+}
 @keyframes dash { to { stroke-dashoffset: -12; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  /* Step-by-step transitions stay: they show what changed. Only looping decoration stops. */
+  .dash-flow { animation: none; }
+  html { scroll-behavior: auto; }
 }
 
 .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }

@@ -12,4 +12,4 @@ try {
   if (localStorage.getItem('itm-theme') === 'light') document.documentElement.classList.remove('dark')
 } catch { /* ignore */ }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><MotionConfig reducedMotion="user"><App /></MotionConfig></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><MotionConfig reducedMotion="never" transition={{ type: 'tween', duration: 0.55, ease: [0.22, 1, 0.36, 1] }}><App /></MotionConfig></StrictMode>)
