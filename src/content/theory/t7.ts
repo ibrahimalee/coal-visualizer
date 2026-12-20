@@ -1,3 +1,57 @@
 import type { Topic } from '../types'
 
-export const T7: Topic[] = []
+export const T7: Topic[] = [
+  {
+    slug: 't7/bus-io', unit: 'T7', title: 'Buses & I/O methods', loc: 'bus',
+    oneLiner: 'The CPU talks to devices over the system bus using one of three methods: programmed I/O, interrupt-driven I/O, or DMA.',
+    story: { scene: 'bus', steps: ['The CPU, memory and I/O modules share the system bus.', 'Address bus: the CPU says which location or port it wants (one direction).', 'Data bus: the data travels here, in both directions.', 'Control bus: read/write, clock, interrupt and acknowledge signals.', 'Bus width matters: more address lines → more memory; more data lines → more bits per transfer.'] },
+    widgets: [{ key: 'IOMethods', title: 'I/O methods side by side' }],
+    sections: [{ heading: 'The three methods', body: ['• **Programmed I/O (polling):** the CPU checks the device status over and over ("can you hear me now?"). Simple, but the CPU wastes time waiting.', '• **Interrupt-driven I/O:** the CPU starts the operation and continues; the device interrupts when it is ready. Each word still passes through the CPU.', '• **DMA (direct memory access):** a DMA controller moves a whole block between device and memory by stealing bus cycles, and interrupts the CPU once at the end.'] }],
+    keyPoints: ['System bus = address + data + control lines.', 'Programmed I/O: CPU busy-waits.', 'Interrupt-driven: no waiting, but CPU moves each word.', 'DMA: CPU only sets up the transfer and handles the final interrupt; best for large blocks.'],
+    formula: ['addressable locations = 2^(address lines)'],
+    worked: { title: 'Pick a method', question: 'Which I/O method suits copying a 1 MB file from disk to memory?', approach: ['Consider how much CPU time each method uses per word.'], steps: ['Programmed I/O: the CPU would poll for every word, wasting time', 'Interrupt-driven: one interrupt per word is still a lot', 'DMA: one setup, one interrupt at the end → DMA'], practice: { q: 'What does the CPU tell the DMA module before a transfer?', a: 'Read or write, the device address, the starting memory address and the number of words.' } },
+    mistakes: ['Thinking the data bus is one-way.', 'Saying DMA needs no CPU at all (it sets up and receives the final interrupt).'],
+    quiz: [
+      { q: 'Which bus carries the location the CPU wants?', options: ['data', 'address', 'control', 'I/O'], answer: 1, explain: 'The address bus.' },
+      { q: 'Which method keeps the CPU busy-waiting?', options: ['Programmed I/O', 'Interrupt-driven', 'DMA', 'Cache'], answer: 0, explain: 'It polls the status register.' },
+      { q: 'DMA takes the bus from the CPU for a cycle at a time. This is…', options: ['polling', 'cycle stealing', 'thrashing', 'pipelining'], answer: 1, explain: 'Cycle stealing.' },
+      { q: '20 address lines can address how many bytes?', answer: ['1048576', '1M', '2^20', '1 MB'], explain: '2²⁰ = 1 MB.' },
+    ],
+    tags: ['bus', 'DMA', 'polling', 'programmed IO'],
+  },
+  {
+    slug: 't7/interrupts', unit: 'T7', title: 'Interrupts', loc: 'pic',
+    oneLiner: 'An interrupt makes the CPU pause the current program, run a service routine (ISR), and then resume exactly where it stopped.',
+    widgets: [{ key: 'InterruptWalk', title: 'Interrupt walkthrough' }],
+    sections: [{ heading: 'Taxonomy', body: ['• **Software interrupts:** the INT n instruction, n = 0 … 255 (e.g. INT 21h for DOS services). Some are used by the system, others are free for users.', '• **Hardware interrupts:** **maskable** on the INTR pin (ignored when IF = 0; STI sets IF, CLI clears it) and **non-maskable** on the NMI pin (power failure, memory parity error).', '• The 8259 PIC (programmable interrupt controller) collects device requests, sends INTR and answers INTA with the type number.', '• **Exceptions** are raised by the CPU itself, e.g. divide error.'] }, { heading: 'Interrupts vs procedures', table: { head: ['Procedure (CALL)', 'Interrupt (INT / hardware)'], rows: [['started by the program', 'can be started by hardware at any time'], ['address known by name', 'address taken from the IVT by type number'], ['CALL pushes return address only', 'pushes FLAGS, CS and IP'], ['ends with RET', 'ends with IRET (also pops FLAGS)']] } }],
+    keyPoints: ['ISR = interrupt service routine; IRET returns from it.', 'The CPU finishes the current instruction before servicing an interrupt.', 'On entry it pushes FLAGS, CS, IP and clears IF and TF.', 'IF = 1 enables maskable interrupts (STI); IF = 0 masks them (CLI). NMI ignores IF.', 'INTA: the CPU acknowledges; the PIC puts the type number on the data bus.'],
+    formula: ['entry: PUSH FLAGS, IF←0, TF←0, PUSH CS, PUSH IP', 'IRET: POP IP, POP CS, POP FLAGS'],
+    worked: { title: 'Keyboard interrupt', question: 'List what happens from a key press to the program continuing.', approach: ['Follow the signal from device to CPU and back.'], steps: ['Keyboard → PIC → INTR', 'CPU (IF = 1) finishes the instruction and sends INTA', 'PIC puts type 09h on the data bus', 'CPU pushes FLAGS, CS, IP; clears IF, TF', 'IP and CS are loaded from IVT entry 09h × 4 = 24h', 'The ISR reads the key; IRET restores IP, CS, FLAGS'], practice: { q: 'Why is NMI used for power failure?', a: 'It cannot be masked, so it is serviced even when IF = 0.' } },
+    mistakes: ['Ending an ISR with RET (FLAGS would stay on the stack).', 'Thinking CLI blocks NMI.', 'Forgetting the CPU completes the current instruction first.'],
+    quiz: [
+      { q: 'Which instruction enables maskable interrupts?', options: ['CLI', 'STI', 'IRET', 'INTA'], answer: 1, explain: 'STI sets IF = 1.' },
+      { q: 'What does an interrupt push that CALL does not?', options: ['IP', 'FLAGS', 'EAX', 'nothing'], answer: 1, explain: 'FLAGS (and CS).' },
+      { q: 'Which interrupt cannot be disabled by IF?', options: ['INTR', 'NMI', 'INT 21h', 'INT 3'], answer: 1, explain: 'Non-maskable interrupt.' },
+      { q: 'Which chip supplies the type number after INTA?', options: ['DMA controller', '8259 PIC', 'ALU', 'Cache controller'], answer: 1, explain: 'The programmable interrupt controller.' },
+      { q: 'How does an ISR return?', answer: ['IRET', 'iret'], explain: 'IRET pops IP, CS and FLAGS.' },
+    ],
+    tags: ['interrupt', 'ISR', 'NMI', 'STI', 'CLI', 'PIC'],
+  },
+  {
+    slug: 't7/ivt', unit: 'T7', title: 'Interrupt vector table & dedicated interrupts', loc: 'memory',
+    oneLiner: 'The IVT is a table in the first 1 KB of memory holding a 4-byte address for each of the 256 interrupt types; types 0–4 are dedicated to special events.',
+    widgets: [{ key: 'IVT', title: 'IVT lookup' }],
+    sections: [{ heading: 'Processing INT 10h (4 steps)', body: ['1. The CPU pushes FLAGS, CS and IP and clears IF/TF.', '2. It multiplies the type by 4: 10h × 4 = 40h.', '3. It loads IP from bytes 40h–41h and CS from bytes 42h–43h (e.g. F000:F065, the BIOS video routine).', '4. The routine runs and IRET returns to the program.'] }],
+    keyPoints: ['IVT entry address = type × 4.', 'Each entry: 2 bytes of IP (offset) then 2 bytes of CS (segment).', 'Type 0: divide error. Type 1: single step (TF). Type 2: NMI. Type 3: breakpoint (INT 3, 1 byte, CCh). Type 4: overflow (INTO).', 'In protected mode the table is the IDT (interrupt descriptor table).'],
+    formula: ['vector address = type × 4', 'IP = [4n], CS = [4n + 2]'],
+    worked: { title: 'Find the vector', question: 'Where is the vector for INT 21h stored?', approach: ['Multiply the type by 4.'], steps: ['21h × 4 = 84h', 'IP at 84h–85h, CS at 86h–87h'], practice: { q: 'Which interrupt does DIV raise when the quotient does not fit?', a: 'Type 0, divide error. Try DIV by zero in the step debugger.' } },
+    mistakes: ['Forgetting to multiply by 4.', 'Reading CS before IP (IP comes first).'],
+    quiz: [
+      { q: 'IVT address of type 3?', answer: ['0Ch', 'C', '0x0C', '12'], explain: '3 × 4 = 12 = 0Ch.' },
+      { q: 'Which type is the single-step interrupt?', answer: '1', explain: 'Raised after each instruction when TF = 1.' },
+      { q: 'INT 3 is special because…', options: ['it is 1 byte (CCh), used for breakpoints', 'it cannot be masked', 'it divides by zero', 'it is the keyboard'], answer: 0, explain: 'Debuggers replace an instruction byte with CCh.' },
+      { q: 'How big is the real-mode IVT?', options: ['256 bytes', '1 KB', '4 KB', '64 KB'], answer: 1, explain: '256 × 4 = 1024 bytes.' },
+    ],
+    tags: ['IVT', 'vector', 'INT 3', 'divide error'],
+  },
+]

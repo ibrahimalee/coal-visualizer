@@ -1,3 +1,72 @@
 import type { Topic } from '../types'
 
-export const T4: Topic[] = []
+export const T4: Topic[] = [
+  {
+    slug: 't4/performance-basics', unit: 'T4', title: 'Measuring performance', loc: 'cpu',
+    oneLiner: 'Performance is the inverse of execution time, so "X is n times faster than Y" means time(Y) / time(X) = n.',
+    widgets: [{ key: 'PerfCalc', title: 'Performance calculator' }],
+    sections: [{ heading: 'Terms', body: ['• **Response time (latency):** time to finish one task. **Throughput:** tasks finished per unit of time.', '• **Elapsed time** counts everything (disk, OS, other programs); **CPU time** counts only the time the CPU spends on this program.', '• **Clock cycle time** T = 1 / clock rate. 1 GHz → 1 ns.', '• Purchasing decision: a 300 MHz machine is not automatically faster than a 100 MHz one: CPI and instruction count matter too.'] }],
+    keyPoints: ['Performance = 1 / execution time.', 'n = performance(X) / performance(Y) = time(Y) / time(X).', 'A faster processor improves both response time and throughput; adding processors mainly improves throughput.', 'Clock rate alone is a misleading measure.'],
+    formula: ['Performance = 1 / Execution time', 'n = Time_Y / Time_X', 'T = 1 / clock rate'],
+    worked: { title: 'Example 1', question: 'Machine A runs a program in 20 s and machine B in 25 s. How much faster is A?', approach: ['Divide the slower time by the faster time.'], steps: ['n = 25 / 20 = 1.25', 'A is 1.25 times faster than B'], practice: { q: 'Example 2: A runs a program in 10 s. B is 1.3× faster and C is 1.5× slower than A. Find their times.', a: 'T_B = 10 / 1.3 ≈ 7.69 s; T_C = 1.5 × 10 = 15 s.' } },
+    mistakes: ['Dividing faster time by slower time (gives a number below 1).', 'Comparing machines by clock rate only.', 'Using elapsed time when the question asks for CPU time.'],
+    quiz: [
+      { q: 'A takes 4 s, B takes 6 s. A is how many times faster?', answer: '1.5', explain: '6 / 4 = 1.5.' },
+      { q: 'Clock rate 500 MHz → cycle time?', options: ['0.5 ns', '2 ns', '5 ns', '500 ns'], answer: 1, explain: '1 / 500×10⁶ = 2 ns.' },
+      { q: 'Adding more servers to a web farm mainly improves…', options: ['response time', 'throughput', 'clock rate', 'CPI'], answer: 1, explain: 'More tasks finish per second, each task is not faster.' },
+      { q: 'Performance is defined as…', options: ['clock rate', '1 / execution time', 'MIPS', 'IC × CPI'], answer: 1, explain: 'Shorter time = higher performance.' },
+    ],
+    tags: ['performance', 'response time', 'throughput'],
+  },
+  {
+    slug: 't4/cpu-time', unit: 'T4', title: 'CPU time, CPI and MIPS', loc: 'cpu',
+    oneLiner: 'CPU time is instruction count × cycles per instruction × cycle time; improving any of the three makes a program faster.',
+    widgets: [{ key: 'PerfCalc', title: 'Performance calculator' }],
+    sections: [{ heading: 'Slide examples', table: { head: ['Example', 'Given', 'Answer'], rows: [['Machine A vs B', 'A: T = 10 ns, CPI 0.5; B: T = 3 ns, CPI 2.0 (program X)', 'A: 5·I ns, B: 6·I ns → A is 1.2× faster'], ['Ex 3', 'A 500 MHz, 100×10⁶ cycles; B 650 MHz, 1.2× the cycles', '0.2 s vs 0.18 s → B 1.11× faster (slide rounds 120/650 = 0.185 s; exact ratio 1.08×)'], ['Ex 4', '5 instructions, 26 cycles', 'CPI = 26 / 5 = 5.2'], ['Ex 5', '5 A (CPI 1), 3 B (CPI 2), 2 C (CPI 3)', '17 cycles / 10 = 1.7'], ['Ex 6', '100×10⁶ instructions, CPI 3, 500 MHz', '0.6 s'], ['Ex 7', 'M1: 100M × 2.5; M2: 90M × 3 (500 MHz)', '0.5 s vs 0.54 s → M1 1.08× faster']] } }],
+    keyPoints: ['CPU time = IC × CPI × T = IC × CPI / clock rate.', 'CPU clock cycles = IC × CPI.', 'Average CPI from a mix = Σ(CPIᵢ × ICᵢ) / Σ ICᵢ.', 'MIPS = clock rate / (CPI × 10⁶); MIPS is misleading across different ISAs.'],
+    formula: ['CPU time = IC × CPI × T', 'CPI = Σ(CPIᵢ·ICᵢ) / IC', 'MIPS = IC / (time × 10⁶) = rate / (CPI × 10⁶)'],
+    worked: { title: 'Example 6', question: 'A program executes 100×10⁶ instructions with CPI 3 on a 500 MHz CPU. Find the CPU time.', approach: ['Multiply IC by CPI to get cycles.', 'Divide by the clock rate.'], steps: ['Cycles = 100×10⁶ × 3 = 300×10⁶', 'Time = 300×10⁶ / 500×10⁶ = 0.6 s', 'MIPS = 500 / 3 ≈ 166.7'], practice: { q: 'Example 5: 5 class A (CPI 1), 3 class B (CPI 2), 2 class C (CPI 3). Average CPI?', a: '(5 + 6 + 6) / 10 = 1.7.' } },
+    mistakes: ['Adding CPIs instead of weighting them by instruction counts.', 'Mixing MHz and seconds without powers of ten.', 'Comparing MIPS of machines with different instruction sets.'],
+    quiz: [
+      { q: '200M instructions, CPI 2, 1 GHz. CPU time in seconds?', answer: '0.4', explain: '200×10⁶ × 2 / 10⁹ = 0.4 s.' },
+      { q: 'A program needs 26 cycles for 5 instructions. CPI?', answer: '5.2', explain: '26 / 5.' },
+      { q: 'Machine A: T = 10 ns, CPI 0.5; B: T = 3 ns, CPI 2.0. Which is faster and by how much?', options: ['A, 1.2×', 'B, 1.2×', 'A, 2×', 'Equal'], answer: 0, explain: 'A: 5 ns per instruction, B: 6 ns → 6/5 = 1.2.' },
+      { q: 'MIPS of a 400 MHz CPU with CPI 2?', answer: '200', explain: '400 / 2 = 200.' },
+      { q: 'Which change does NOT reduce CPU time?', options: ['Lower CPI', 'Fewer instructions', 'Higher clock rate', 'Longer cycle time'], answer: 3, explain: 'A longer cycle increases time.' },
+    ],
+    tags: ['CPI', 'MIPS', 'CPU time'],
+  },
+  {
+    slug: 't4/amdahl', unit: 'T4', title: 'Amdahl\'s law', loc: 'cpu',
+    oneLiner: 'Speeding up part of a task helps only as much as that part matters: the unimproved fraction limits the overall speedup.',
+    widgets: [{ key: 'Amdahl', title: 'Amdahl slider' }],
+    keyPoints: ['Overall speedup = 1 / ((1 − f) + f / k).', 'Even an infinite k cannot beat 1 / (1 − f).', 'Make the common case fast.', 'Programs can be CPU bound, memory bound or I/O bound: improve the bottleneck.'],
+    formula: ['S = 1 / ((1 − f) + f / k)', 'S_max = 1 / (1 − f)'],
+    worked: { title: 'Speed up 80% of a program 4 times', question: 'f = 0.8 of the time is improved by k = 4. What is the overall speedup?', approach: ['Plug into Amdahl\'s law.'], steps: ['S = 1 / (0.2 + 0.8 / 4)', '= 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5'], practice: { q: 'With f = 0.8, what is the best possible speedup?', a: '1 / 0.2 = 5, no matter how fast the improved part becomes.' } },
+    mistakes: ['Multiplying k by f directly.', 'Forgetting the unimproved part (1 − f).'],
+    quiz: [
+      { q: 'f = 0.5, k = 2. Speedup?', answer: ['1.33', '1.333', '4/3'], explain: '1 / (0.5 + 0.25) = 1.33.' },
+      { q: 'f = 0.9. Maximum speedup?', answer: '10', explain: '1 / 0.1.' },
+      { q: 'Amdahl\'s law suggests you should…', options: ['optimise rare cases', 'make the common case fast', 'raise clock speed only', 'add more I/O'], answer: 1, explain: 'The biggest fraction gives the biggest gain.' },
+      { q: 'A program spends most of its time waiting for disk. It is…', options: ['CPU bound', 'memory bound', 'I/O bound', 'cache bound'], answer: 2, explain: 'The bottleneck is I/O.' },
+    ],
+    tags: ['amdahl', 'speedup'],
+  },
+  {
+    slug: 't4/pipelining', unit: 'T4', title: 'Instruction pipelining', loc: 'cu',
+    oneLiner: 'Pipelining overlaps the stages of consecutive instructions, like an assembly line, so ideally one instruction finishes every cycle.',
+    widgets: [{ key: 'Pipeline', title: 'Pipeline diagram' }],
+    sections: [{ heading: 'Hazards', body: ['• **Resource (structural) hazard:** two instructions need the same hardware in the same cycle (e.g. one memory port).', '• **Data hazard:** an instruction needs a result that an earlier one has not written yet.', '• **Control (branch) hazard:** the pipeline fetched the wrong instructions after a branch.', 'Each hazard causes stalls (bubbles) that reduce the speedup.'] }],
+    keyPoints: ['Six stages: FI, DO, CO, FO, EI, WO.', 'k-stage pipeline, n instructions: (k + n − 1) cycles instead of n·k.', 'Speedup S = n·k / (k + n − 1), approaching k for large n.', 'Hazards (resource, data, branch) insert stalls.'],
+    formula: ['T_pipe = (k + n − 1)·tp', 'S = n·k / (k + n − 1)'],
+    worked: { title: '6 stages, 4 instructions', question: 'How many cycles do 4 instructions take on a 6-stage pipeline, and what is the speedup?', approach: ['The first instruction takes k cycles; each later one adds 1.'], steps: ['Pipelined: 6 + 4 − 1 = 9 cycles', 'Non-pipelined: 4 × 6 = 24 cycles', 'Speedup = 24 / 9 = 2.67'], practice: { q: '9 instructions on a 6-stage pipeline: cycles?', a: '6 + 9 − 1 = 14.' } },
+    mistakes: ['Using n·k for the pipelined time.', 'Expecting the speedup to exceed k.', 'Ignoring stalls from hazards.'],
+    quiz: [
+      { q: 'k = 5, n = 10. Pipelined cycles?', answer: '14', explain: '5 + 10 − 1.' },
+      { q: 'Maximum speedup of a k-stage pipeline?', options: ['k − 1', 'k', '2k', 'n'], answer: 1, explain: 'S → k as n → ∞.' },
+      { q: 'An instruction needs a result not yet written. This is a…', options: ['resource hazard', 'data hazard', 'branch hazard', 'cache miss'], answer: 1, explain: 'It depends on data from an earlier instruction.' },
+      { q: 'Which stage calculates operand addresses?', options: ['FI', 'DO', 'CO', 'WO'], answer: 2, explain: 'CO = calculate operands (effective addresses).' },
+    ],
+    tags: ['pipeline', 'hazard', 'speedup'],
+  },
+]
