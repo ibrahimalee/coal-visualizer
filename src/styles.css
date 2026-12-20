@@ -138,3 +138,10 @@ table.t th { color: var(--muted); font-weight: 600; font-size: .75rem; text-tran
 .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 details > summary { cursor: pointer; list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
+
+@media print {
+  body > div > header, body > div > footer, #root > div > header, #root > div > footer { display: none !important; }
+  .circuit-bg, .lab-bg { background: #fff !important; }
+  .glass { background: #fff !important; color: #000 !important; box-shadow: none !important; border: 1px solid #bbb !important; }
+  .break-inside-avoid { break-inside: avoid; }
+}
